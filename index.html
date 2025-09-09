@@ -1,0 +1,2270 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Top Animes - Sua Lista de Animes Favoritos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        'bounce-slow': 'bounce 2s infinite',
+                        'pulse-glow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'shimmer': 'shimmer 2s linear infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        },
+                        shimmer: {
+                            '0%': { transform: 'translateX(-100%)' },
+                            '100%': { transform: 'translateX(100%)' }
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 20px rgba(147, 51, 234, 0.5)' },
+                            '100%': { boxShadow: '0 0 40px rgba(147, 51, 234, 0.8)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-gradient {
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 25%, #16213e 50%, #0f3460 75%, #533483 100%);
+        }
+        .light-beam {
+            position: relative;
+            overflow: hidden;
+        }
+        .light-beam::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        .light-beam:hover::before {
+            left: 100%;
+        }
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(147, 51, 234, 0.5), 0 0 40px rgba(147, 51, 234, 0.3), 0 0 60px rgba(147, 51, 234, 0.1);
+        }
+        .star-rating {
+            color: #fbbf24;
+        }
+        @keyframes fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Navbar -->
+    <nav class="fixed top-0 w-full bg-gray-900/95 backdrop-blur-sm border-b border-purple-500/20 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold gradient-text">Meu Top Animes</h1>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#" onclick="scrollToTop()" class="hover:text-purple-400 transition-colors">Início</a>
+                    <a href="#explorar" class="hover:text-purple-400 transition-colors">Animes</a>
+                    <a href="#mangas" class="hover:text-purple-400 transition-colors">Mangás</a>
+                    <a href="#comunidade" class="hover:text-purple-400 transition-colors">Comunidade</a>
+                    <a href="#premium" class="hover:text-purple-400 transition-colors">Premium</a>
+                </div>
+                <div class="flex items-center space-x-4" id="authButtons">
+                    <button onclick="showLogin()" class="px-4 py-2 text-purple-400 hover:text-white transition-colors">Entrar</button>
+                    <button onclick="showRegister()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors light-beam">Cadastrar</button>
+                </div>
+                <div class="hidden items-center space-x-4" id="userProfile">
+                    <div class="relative">
+                        <button onclick="toggleProfileMenu()" class="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
+                            <span id="userInitial">U</span>
+                        </button>
+                        <div id="profileMenu" class="hidden absolute right-0 mt-2 w-48 bg-gray-800 rounded-lg shadow-lg border border-purple-500/20">
+                            <a href="#" onclick="showProfile()" class="block px-4 py-2 hover:bg-gray-700 rounded-t-lg">Ver Perfil</a>
+                            <a href="#" onclick="editProfile()" class="block px-4 py-2 hover:bg-gray-700">Editar Perfil</a>
+                            <a href="#" onclick="logout()" class="block px-4 py-2 hover:bg-gray-700 rounded-b-lg text-red-400">Sair</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-gradient min-h-screen flex items-center justify-center relative overflow-hidden">
+        <div class="absolute inset-0 opacity-20">
+            <div class="absolute top-20 left-10 w-2 h-2 bg-purple-400 rounded-full animate-pulse"></div>
+            <div class="absolute top-40 right-20 w-1 h-1 bg-blue-400 rounded-full animate-pulse"></div>
+            <div class="absolute bottom-40 left-1/4 w-1 h-1 bg-purple-300 rounded-full animate-pulse"></div>
+            <div class="absolute bottom-20 right-1/3 w-2 h-2 bg-blue-300 rounded-full animate-pulse"></div>
+        </div>
+        
+        <div class="max-w-6xl mx-auto px-4 text-center relative z-10">
+            <h1 class="text-6xl md:text-8xl font-bold mb-6 animate-float">
+                <span class="gradient-text">Meu Top Animes</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-12 max-w-4xl mx-auto leading-relaxed">
+                Crie sua lista de animes favoritos, compartilhe com amigos e descubra novos mundos incríveis na comunidade otaku mais vibrante!
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-6 justify-center mb-16">
+                <button onclick="createList()" class="px-8 py-4 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg text-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition-all transform hover:scale-105 light-beam neon-glow">
+                    🎯 Criar Minha Lista
+                </button>
+                <button onclick="exploreLists()" class="px-8 py-4 border-2 border-purple-500 rounded-lg text-lg font-semibold hover:bg-purple-500/20 transition-all transform hover:scale-105 light-beam">
+                    🔍 Explorar Listas
+                </button>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
+                <div class="text-center animate-bounce-slow">
+                    <div class="text-3xl md:text-4xl font-bold text-purple-400" id="stat1">0</div>
+                    <div class="text-gray-400">Otakus</div>
+                </div>
+                <div class="text-center animate-bounce-slow" style="animation-delay: 0.2s">
+                    <div class="text-3xl md:text-4xl font-bold text-blue-400" id="stat2">0</div>
+                    <div class="text-gray-400">Animes</div>
+                </div>
+                <div class="text-center animate-bounce-slow" style="animation-delay: 0.4s">
+                    <div class="text-3xl md:text-4xl font-bold text-purple-400" id="stat3">0</div>
+                    <div class="text-gray-400">Listas</div>
+                </div>
+                <div class="text-center animate-bounce-slow" style="animation-delay: 0.6s">
+                    <div class="text-3xl md:text-4xl font-bold text-blue-400" id="stat4">0</div>
+                    <div class="text-gray-400">Reviews</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-20 bg-gray-800/50">
+        <div class="max-w-6xl mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-16 gradient-text">Funcionalidades Incríveis</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-gray-800/80 p-8 rounded-xl border border-purple-500/20 hover:border-purple-500/40 transition-all transform hover:scale-105 hover:shadow-2xl light-beam">
+                    <div class="text-4xl mb-4">📤</div>
+                    <h3 class="text-xl font-bold mb-4 text-purple-400">Compartilhe & Conecte</h3>
+                    <p class="text-gray-300">Compartilhe suas listas favoritas e conecte-se com outros otakus apaixonados por anime!</p>
+                </div>
+                <div class="bg-gray-800/80 p-8 rounded-xl border border-purple-500/20 hover:border-purple-500/40 transition-all transform hover:scale-105 hover:shadow-2xl light-beam">
+                    <div class="text-4xl mb-4">👥</div>
+                    <h3 class="text-xl font-bold mb-4 text-blue-400">Comunidade Ativa</h3>
+                    <p class="text-gray-300">Participe de discussões, descubra recomendações e faça parte da maior comunidade otaku!</p>
+                </div>
+                <div class="bg-gray-800/80 p-8 rounded-xl border border-purple-500/20 hover:border-purple-500/40 transition-all transform hover:scale-105 hover:shadow-2xl light-beam">
+                    <div class="text-4xl mb-4">
+                        <svg class="w-16 h-16 mx-auto text-yellow-400 drop-shadow-lg" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2L15.09 8.26L22 9L17 14L18.18 21L12 17.77L5.82 21L7 14L2 9L8.91 8.26L12 2Z" stroke="currentColor" stroke-width="0.5" stroke-linejoin="round"/>
+                            <circle cx="12" cy="10" r="2" fill="#FFD700"/>
+                            <circle cx="8" cy="12" r="1.5" fill="#FFD700"/>
+                            <circle cx="16" cy="12" r="1.5" fill="#FFD700"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-yellow-400">Upgrade Premium</h3>
+                    <p class="text-gray-300">Desbloqueie recursos exclusivos, temas personalizados e muito mais por apenas R$ 2,00/mês!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Anime Lists Section -->
+    <section id="explorar" class="py-20 bg-gray-900">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-16 gradient-text">Seus Animes Favoritos</h2>
+            
+            <!-- Search and Controls -->
+            <div class="mb-8">
+                <div class="flex flex-col lg:flex-row gap-4 items-center justify-between mb-6">
+                    <div class="flex flex-col sm:flex-row gap-4 flex-1 max-w-2xl">
+                        <input type="text" id="animeSearch" placeholder="Filtrar animes por nome..." class="flex-1 px-4 py-3 bg-gray-800 border border-purple-500/30 rounded-lg focus:border-purple-500 focus:outline-none text-white" oninput="filterAnimes()">
+                        <button onclick="addAnime()" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 rounded-lg transition-all transform hover:scale-105 light-beam neon-glow font-semibold">
+                            ➕ Adicionar Anime
+                        </button>
+                    </div>
+                    
+                    <!-- View Toggle -->
+                    <div class="flex items-center gap-2 bg-gray-800 p-1 rounded-lg border border-purple-500/30">
+                        <button id="detailedViewBtn" onclick="toggleView('detailed')" class="px-4 py-2 rounded bg-purple-600 text-white transition-all">
+                            📋 Detalhado
+                        </button>
+                        <button id="compactViewBtn" onclick="toggleView('compact')" class="px-4 py-2 rounded text-gray-400 hover:text-white transition-all">
+                            🔲 Compacto
+                        </button>
+                    </div>
+                </div>
+                <div id="searchSuggestions" class="hidden max-w-2xl mx-auto mt-2 bg-gray-800 border border-purple-500/30 rounded-lg"></div>
+            </div>
+
+            <!-- Anime Grid -->
+            <div id="animeList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            </div>
+            
+            <!-- Pagination -->
+            <div id="pagination" class="flex items-center justify-center gap-2 mt-8">
+                <button onclick="changePage(-1)" class="px-4 py-2 bg-gray-800 border border-purple-500/30 rounded-lg hover:bg-purple-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" id="prevBtn">
+                    ⬅️ Anterior
+                </button>
+                <div id="pageNumbers" class="flex gap-2">
+                    <button onclick="goToPage(1)" class="px-3 py-2 bg-purple-600 text-white rounded-lg">1</button>
+                </div>
+                <button onclick="changePage(1)" class="px-4 py-2 bg-gray-800 border border-purple-500/30 rounded-lg hover:bg-purple-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" id="nextBtn">
+                    Próximo ➡️
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Manga Lists Section -->
+    <section id="mangas" class="py-20 bg-gray-800/50">
+        <div class="max-w-7xl mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-16 gradient-text">Seus Mangás Favoritos</h2>
+            
+            <!-- Search and Controls -->
+            <div class="mb-8">
+                <div class="flex flex-col lg:flex-row gap-4 items-center justify-between mb-6">
+                    <div class="flex flex-col sm:flex-row gap-4 flex-1 max-w-2xl">
+                        <input type="text" id="mangaSearch" placeholder="Filtrar mangás por nome..." class="flex-1 px-4 py-3 bg-gray-800 border border-purple-500/30 rounded-lg focus:border-purple-500 focus:outline-none text-white" oninput="filterMangas()">
+                        <button onclick="addManga()" class="px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 rounded-lg transition-all transform hover:scale-105 light-beam neon-glow font-semibold">
+                            📚 Adicionar Mangá
+                        </button>
+                    </div>
+                    
+                    <!-- View Toggle -->
+                    <div class="flex items-center gap-2 bg-gray-800 p-1 rounded-lg border border-purple-500/30">
+                        <button id="detailedMangaViewBtn" onclick="toggleMangaView('detailed')" class="px-4 py-2 rounded bg-orange-600 text-white transition-all">
+                            📋 Detalhado
+                        </button>
+                        <button id="compactMangaViewBtn" onclick="toggleMangaView('compact')" class="px-4 py-2 rounded text-gray-400 hover:text-white transition-all">
+                            🔲 Compacto
+                        </button>
+                    </div>
+                </div>
+                <div id="mangaSearchSuggestions" class="hidden max-w-2xl mx-auto mt-2 bg-gray-800 border border-purple-500/30 rounded-lg"></div>
+            </div>
+
+            <!-- Manga Grid -->
+            <div id="mangaList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            </div>
+            
+            <!-- Pagination -->
+            <div id="mangaPagination" class="flex items-center justify-center gap-2 mt-8">
+                <button onclick="changeMangaPage(-1)" class="px-4 py-2 bg-gray-800 border border-purple-500/30 rounded-lg hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" id="prevMangaBtn">
+                    ⬅️ Anterior
+                </button>
+                <div id="mangaPageNumbers" class="flex gap-2">
+                    <button onclick="goToMangaPage(1)" class="px-3 py-2 bg-orange-600 text-white rounded-lg">1</button>
+                </div>
+                <button onclick="changeMangaPage(1)" class="px-4 py-2 bg-gray-800 border border-purple-500/30 rounded-lg hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" id="nextMangaBtn">
+                    Próximo ➡️
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Community Section -->
+    <section id="comunidade" class="py-20 bg-gray-900">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <h2 class="text-4xl font-bold mb-8 gradient-text">Comunidade Otaku</h2>
+            <div class="bg-gray-800/80 p-12 rounded-xl border border-purple-500/20">
+                <div class="text-6xl mb-6">🎌</div>
+                <h3 class="text-2xl font-bold mb-6 text-purple-400">Em Breve: Grupos no Discord e Fóruns!</h3>
+                <p class="text-xl text-gray-300 mb-8 leading-relaxed">
+                    Participe da comunidade para descobrir novos animes e interagir com outros otakus! 
+                    Estamos preparando grupos exclusivos no Discord e fóruns de discussão para você compartilhar suas paixões.
+                </p>
+                <button class="px-8 py-4 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg text-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition-all transform hover:scale-105 light-beam">
+                    🔔 Notificar quando estiver pronto
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Premium Plans Section -->
+    <section id="premium" class="py-20 bg-gray-900">
+        <div class="max-w-6xl mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center mb-16 gradient-text">Planos de Assinatura</h2>
+            <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <!-- Free Plan -->
+                <div class="bg-gray-800/80 p-8 rounded-xl border border-gray-600">
+                    <h3 class="text-2xl font-bold mb-4 text-gray-300">Plano Gratuito</h3>
+                    <div class="text-4xl font-bold mb-6 text-green-400">R$ 0,00</div>
+                    <ul class="space-y-3 mb-8 text-gray-300">
+                        <li class="flex items-center"><span class="text-green-400 mr-2">✓</span> Até 20 animes na lista</li>
+                        <li class="flex items-center"><span class="text-green-400 mr-2">✓</span> Perfil básico</li>
+                        <li class="flex items-center"><span class="text-green-400 mr-2">✓</span> Compartilhamento simples</li>
+                        <li class="flex items-center"><span class="text-green-400 mr-2">✓</span> Reviews e avaliações</li>
+                        <li class="flex items-center"><span class="text-green-400 mr-2">✓</span> Acesso à comunidade</li>
+                    </ul>
+                    <button class="w-full py-3 border-2 border-gray-600 rounded-lg hover:bg-gray-700 transition-colors">
+                        Plano Atual
+                    </button>
+                </div>
+
+                <!-- Premium Plan -->
+                <div class="bg-gradient-to-br from-purple-900/50 to-blue-900/50 p-8 rounded-xl border-2 border-purple-500 relative overflow-hidden">
+
+                    <h3 class="text-2xl font-bold mb-4 text-purple-400 flex items-center justify-center gap-3">
+                        <svg class="w-8 h-8 text-yellow-400 drop-shadow-lg animate-pulse" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2L15.09 8.26L22 9L17 14L18.18 21L12 17.77L5.82 21L7 14L2 9L8.91 8.26L12 2Z" stroke="currentColor" stroke-width="0.5" stroke-linejoin="round"/>
+                            <circle cx="12" cy="10" r="2" fill="#FFD700"/>
+                            <circle cx="8" cy="12" r="1.5" fill="#FFD700"/>
+                            <circle cx="16" cy="12" r="1.5" fill="#FFD700"/>
+                        </svg>
+                        Upgrade Premium
+                    </h3>
+                    <div class="text-4xl font-bold mb-6 text-purple-400">R$ 2,00<span class="text-lg text-gray-400">/mês</span></div>
+                    <ul class="space-y-3 mb-8 text-gray-300">
+                        <li class="flex items-center"><span class="text-purple-400 mr-2">✓</span> Listas ilimitadas</li>
+                        <li class="flex items-center"><span class="text-purple-400 mr-2">✓</span> Customização total do perfil</li>
+                        <li class="flex items-center"><span class="text-purple-400 mr-2">✓</span> Temas exclusivos (Akatsuki, One Piece, etc)</li>
+                        <li class="flex items-center"><span class="text-purple-400 mr-2">✓</span> Animações exclusivas</li>
+                        <li class="flex items-center"><span class="text-purple-400 mr-2">✓</span> Destaque na comunidade</li>
+                        <li class="flex items-center"><span class="text-purple-400 mr-2">✓</span> Sem anúncios</li>
+                        <li class="flex items-center"><span class="text-purple-400 mr-2">✓</span> Suporte 24/7</li>
+                    </ul>
+                    <button onclick="upgradePremium()" class="w-full py-4 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg text-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition-all transform hover:scale-105 light-beam neon-glow animate-glow flex items-center justify-center gap-3">
+                        <svg class="w-6 h-6 text-yellow-400 drop-shadow-lg" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2L15.09 8.26L22 9L17 14L18.18 21L12 17.77L5.82 21L7 14L2 9L8.91 8.26L12 2Z" stroke="currentColor" stroke-width="0.5" stroke-linejoin="round"/>
+                            <circle cx="12" cy="10" r="2" fill="#FFD700"/>
+                            <circle cx="8" cy="12" r="1.5" fill="#FFD700"/>
+                            <circle cx="16" cy="12" r="1.5" fill="#FFD700"/>
+                        </svg>
+                        Upgrade Premium
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 border-t border-purple-500/20 py-12">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4 gradient-text">Meu Top Animes</h3>
+                    <p class="text-gray-400">A maior comunidade otaku do Brasil para compartilhar e descobrir animes incríveis!</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-purple-400">Links Úteis</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-purple-400 transition-colors">Política de Privacidade</a></li>
+                        <li><a href="#" class="hover:text-purple-400 transition-colors">Termos de Uso</a></li>
+                        <li><a href="#" class="hover:text-purple-400 transition-colors">Suporte</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-purple-400">Redes Sociais</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-purple-400 transition-colors">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-purple-400 transition-colors">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.38-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.38 3 4.79c-.37.63-.58 1.37-.58 2.15 0 1.49.75 2.81 1.91 3.56-.71 0-1.37-.2-1.95-.5v.03c0 2.08 1.48 3.82 3.44 4.21a4.22 4.22 0 0 1-1.93.07 4.28 4.28 0 0 0 4 2.98 8.521 8.521 0 0 1-5.33 1.84c-.34 0-.68-.02-1.02-.06C3.44 20.29 5.7 21 8.12 21 16 21 20.33 14.46 20.33 8.79c0-.19 0-.37-.01-.56.84-.6 1.56-1.36 2.14-2.23z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-purple-400 transition-colors">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.174-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.347-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.402.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.357-.629-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24.009 12.017 24.009c6.624 0 11.99-5.367 11.99-11.988C24.007 5.367 18.641.001.012.001z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-purple-400 transition-colors">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-purple-500/20 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 Meu Top Animes. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <div id="loginModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-gray-800 p-8 rounded-xl max-w-md w-full mx-4 border border-purple-500/20">
+            <h3 class="text-2xl font-bold mb-6 gradient-text">Entrar</h3>
+            <form onsubmit="login(event)">
+                <input type="email" placeholder="Email" required class="w-full px-4 py-3 mb-4 bg-gray-700 border border-purple-500/30 rounded-lg focus:border-purple-500 focus:outline-none text-white">
+                <input type="password" placeholder="Senha" required class="w-full px-4 py-3 mb-4 bg-gray-700 border border-purple-500/30 rounded-lg focus:border-purple-500 focus:outline-none text-white">
+                <div class="text-right mb-6">
+                    <button type="button" onclick="forgotPassword()" class="text-purple-400 hover:text-purple-300 text-sm">Esqueci minha senha</button>
+                </div>
+                <button type="submit" class="w-full py-3 bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors light-beam">Entrar</button>
+            </form>
+            <button onclick="closeModal('loginModal')" class="mt-4 text-gray-400 hover:text-white">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="registerModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-gray-800 p-8 rounded-xl max-w-md w-full mx-4 border border-purple-500/20">
+            <h3 class="text-2xl font-bold mb-6 gradient-text">Cadastrar</h3>
+            <form onsubmit="register(event)">
+                <div class="mb-4">
+                    <input type="text" id="registerName" placeholder="Nome de usuário" required class="w-full px-4 py-3 bg-gray-700 border border-purple-500/30 rounded-lg focus:border-purple-500 focus:outline-none text-white" oninput="validateName(this)">
+                    <div id="nameValidation" class="text-xs mt-1 hidden"></div>
+                </div>
+                <div class="mb-4">
+                    <input type="email" id="registerEmail" placeholder="Email" required class="w-full px-4 py-3 bg-gray-700 border border-purple-500/30 rounded-lg focus:border-purple-500 focus:outline-none text-white" oninput="validateEmail(this)">
+                    <div id="emailValidation" class="text-xs mt-1 hidden"></div>
+                </div>
+                <div class="mb-4">
+                    <input type="password" id="registerPassword" placeholder="Senha (mín. 6 caracteres)" required class="w-full px-4 py-3 bg-gray-700 border border-purple-500/30 rounded-lg focus:border-purple-500 focus:outline-none text-white" oninput="validatePassword(this)">
+                    <div id="passwordValidation" class="text-xs mt-1 hidden"></div>
+                </div>
+                <div class="mb-6">
+                    <input type="password" id="confirmPassword" placeholder="Confirmar Senha" required class="w-full px-4 py-3 bg-gray-700 border border-purple-500/30 rounded-lg focus:border-purple-500 focus:outline-none text-white" oninput="validatePasswordMatch(this)">
+                    <div id="confirmPasswordValidation" class="text-xs mt-1 hidden"></div>
+                </div>
+                <button type="submit" class="w-full py-3 bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors light-beam">Cadastrar</button>
+            </form>
+            <button onclick="closeModal('registerModal')" class="mt-4 text-gray-400 hover:text-white">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="editAnimeModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-gray-800 p-8 rounded-xl max-w-md w-full mx-4 border border-purple-500/20">
+            <h3 class="text-2xl font-bold mb-6 gradient-text">Editar Anime</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Nome do Anime</label>
+                    <input type="text" id="editAnimeName" class="w-full px-4 py-3 bg-gray-700 border border-purple-500/30 rounded-lg focus:border-purple-500 focus:outline-none text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Episódios Assistidos</label>
+                        <input type="number" id="editEpisodesWatched" min="0" class="w-full px-4 py-3 bg-gray-700 border border-purple-500/30 rounded-lg focus:border-purple-500 focus:outline-none text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Total de Episódios</label>
+                        <input type="number" id="editEpisodesTotal" min="1" class="w-full px-4 py-3 bg-gray-700 border border-purple-500/30 rounded-lg focus:border-purple-500 focus:outline-none text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Sua Avaliação</label>
+                    <div class="flex gap-1" id="editRatingStars">
+                        <button type="button" onclick="setRating(1)" class="text-2xl text-gray-400 hover:text-yellow-400 transition-colors">★</button>
+                        <button type="button" onclick="setRating(2)" class="text-2xl text-gray-400 hover:text-yellow-400 transition-colors">★</button>
+                        <button type="button" onclick="setRating(3)" class="text-2xl text-gray-400 hover:text-yellow-400 transition-colors">★</button>
+                        <button type="button" onclick="setRating(4)" class="text-2xl text-gray-400 hover:text-yellow-400 transition-colors">★</button>
+                        <button type="button" onclick="setRating(5)" class="text-2xl text-gray-400 hover:text-yellow-400 transition-colors">★</button>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-4 mt-8">
+                <button onclick="saveAnimeEdit()" class="flex-1 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors">Salvar</button>
+                <button onclick="closeModal('editAnimeModal')" class="flex-1 py-3 border border-gray-600 rounded-lg hover:bg-gray-700 transition-colors">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteAnimeModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-gray-800 p-8 rounded-xl max-w-md w-full mx-4 border border-red-500/20">
+            <h3 class="text-2xl font-bold mb-6 text-red-400">Excluir Anime</h3>
+            <p class="text-gray-300 mb-6">Tem certeza que deseja remover "<span id="deleteAnimeName" class="font-bold text-white"></span>" da sua lista?</p>
+            <div class="flex gap-4">
+                <button onclick="confirmDeleteAnime()" class="flex-1 py-3 bg-red-600 hover:bg-red-700 rounded-lg transition-colors">
+                    🗑️ Excluir
+                </button>
+                <button onclick="closeModal('deleteAnimeModal')" class="flex-1 py-3 border border-gray-600 rounded-lg hover:bg-gray-700 transition-colors">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editMangaModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-gray-800 p-8 rounded-xl max-w-md w-full mx-4 border border-orange-500/20">
+            <h3 class="text-2xl font-bold mb-6 gradient-text">Editar Mangá</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Nome do Mangá</label>
+                    <input type="text" id="editMangaName" class="w-full px-4 py-3 bg-gray-700 border border-orange-500/30 rounded-lg focus:border-orange-500 focus:outline-none text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Capítulos Lidos</label>
+                        <input type="number" id="editChaptersRead" min="0" class="w-full px-4 py-3 bg-gray-700 border border-orange-500/30 rounded-lg focus:border-orange-500 focus:outline-none text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Total de Capítulos</label>
+                        <input type="number" id="editChaptersTotal" min="1" class="w-full px-4 py-3 bg-gray-700 border border-orange-500/30 rounded-lg focus:border-orange-500 focus:outline-none text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Sua Avaliação</label>
+                    <div class="flex gap-1" id="editMangaRatingStars">
+                        <button type="button" onclick="setMangaRating(1)" class="text-2xl text-gray-400 hover:text-yellow-400 transition-colors">★</button>
+                        <button type="button" onclick="setMangaRating(2)" class="text-2xl text-gray-400 hover:text-yellow-400 transition-colors">★</button>
+                        <button type="button" onclick="setMangaRating(3)" class="text-2xl text-gray-400 hover:text-yellow-400 transition-colors">★</button>
+                        <button type="button" onclick="setMangaRating(4)" class="text-2xl text-gray-400 hover:text-yellow-400 transition-colors">★</button>
+                        <button type="button" onclick="setMangaRating(5)" class="text-2xl text-gray-400 hover:text-yellow-400 transition-colors">★</button>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-4 mt-8">
+                <button onclick="saveMangaEdit()" class="flex-1 py-3 bg-orange-600 hover:bg-orange-700 rounded-lg transition-colors">Salvar</button>
+                <button onclick="closeModal('editMangaModal')" class="flex-1 py-3 border border-gray-600 rounded-lg hover:bg-gray-700 transition-colors">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteMangaModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-gray-800 p-8 rounded-xl max-w-md w-full mx-4 border border-red-500/20">
+            <h3 class="text-2xl font-bold mb-6 text-red-400">Excluir Mangá</h3>
+            <p class="text-gray-300 mb-6">Tem certeza que deseja remover "<span id="deleteMangaName" class="font-bold text-white"></span>" da sua lista?</p>
+            <div class="flex gap-4">
+                <button onclick="confirmDeleteManga()" class="flex-1 py-3 bg-red-600 hover:bg-red-700 rounded-lg transition-colors">
+                    🗑️ Excluir
+                </button>
+                <button onclick="closeModal('deleteMangaModal')" class="flex-1 py-3 border border-gray-600 rounded-lg hover:bg-gray-700 transition-colors">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="profileModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div class="bg-gray-800 p-8 rounded-xl max-w-2xl w-full mx-4 border border-purple-500/20 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold gradient-text">Meu Perfil</h3>
+                <button onclick="closeModal('profileModal')" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            
+            <div class="flex items-center mb-8">
+                <div class="relative mr-6">
+                    <div class="w-20 h-20 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center text-3xl font-bold">
+                        <span id="profileInitial">U</span>
+                    </div>
+                    <button onclick="changeProfilePicture()" class="absolute -bottom-1 -right-1 w-6 h-6 bg-purple-600 rounded-full flex items-center justify-center text-xs hover:bg-purple-700 transition-colors">
+                        📷
+                    </button>
+                </div>
+                <div>
+                    <h4 class="text-xl font-bold text-white" id="profileName">Nome do Usuário</h4>
+                    <p class="text-gray-400" id="profileEmail">email@exemplo.com</p>
+                    <p class="text-sm text-purple-400 mt-1">Membro desde 2024</p>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <h5 class="text-lg font-bold mb-3 text-purple-400">Bio</h5>
+                <div id="bioDisplay" class="bg-gray-700 p-4 rounded-lg mb-3">
+                    <p id="bioText" class="text-gray-300">Otaku apaixonado por animes! Sempre em busca de novas aventuras e histórias incríveis. 🎌</p>
+                </div>
+                <div id="bioEdit" class="hidden mb-3">
+                    <textarea id="bioTextarea" class="w-full p-4 bg-gray-700 border border-purple-500/30 rounded-lg focus:border-purple-500 focus:outline-none text-white resize-none" rows="3" placeholder="Escreva sua bio..."></textarea>
+                    <div class="flex gap-2 mt-2">
+                        <button onclick="saveBio()" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm">Salvar</button>
+                        <button onclick="cancelBioEdit()" class="px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded text-sm">Cancelar</button>
+                    </div>
+                </div>
+                <button id="editBioBtn" onclick="editBio()" class="text-purple-400 hover:text-purple-300 text-sm">✏️ Editar Bio</button>
+            </div>
+
+            <div class="mb-6">
+                <h5 class="text-lg font-bold mb-3 text-purple-400">Status da Conta</h5>
+                <div id="accountStatus" class="bg-gray-700 p-4 rounded-lg mb-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-300">Plano:</span>
+                        <span id="planStatus" class="text-gray-400">Gratuito</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <h5 class="text-lg font-bold mb-3 text-purple-400">Estatísticas</h5>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-gray-700 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-purple-400" id="userAnimeCount">0</div>
+                        <div class="text-sm text-gray-400">Animes na Lista</div>
+                    </div>
+                    <div class="bg-gray-700 p-4 rounded-lg text-center">
+                        <div class="text-2xl font-bold text-blue-400" id="userReviewCount">0</div>
+                        <div class="text-sm text-gray-400">Reviews Feitas</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <h5 class="text-lg font-bold mb-3 text-purple-400">Minhas Listas de Anime</h5>
+                <div id="userAnimeLists" class="space-y-3">
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <h6 class="font-bold text-white mb-2">📺 Assistindo Atualmente</h6>
+                        <p class="text-sm text-gray-400">2 animes</p>
+                    </div>
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <h6 class="font-bold text-white mb-2">✅ Concluídos</h6>
+                        <p class="text-sm text-gray-400">0 animes</p>
+                    </div>
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <h6 class="font-bold text-white mb-2">📋 Quero Assistir</h6>
+                        <p class="text-sm text-gray-400">0 animes</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <button onclick="editProfile()" class="flex-1 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors">
+                    Editar Perfil
+                </button>
+                <button onclick="closeModal('profileModal')" class="flex-1 py-3 border border-gray-600 rounded-lg hover:bg-gray-700 transition-colors">
+                    Fechar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isLoggedIn = false;
+        let currentUser = null;
+        let userAnimeCount = 0;
+        let userBio = "Otaku apaixonado por animes! Sempre em busca de novas aventuras e histórias incríveis. 🎌";
+        let currentEditingAnime = null;
+        let currentRating = 0;
+        let currentDeleteAnime = null;
+        let currentView = 'detailed';
+        let currentPage = 1;
+        let itemsPerPage = 12;
+        let allAnimes = [];
+        let filteredAnimes = [];
+        
+        // Manga variables
+        let currentMangaView = 'detailed';
+        let currentMangaPage = 1;
+        let mangaItemsPerPage = 12;
+        let allMangas = [];
+        let filteredMangas = [];
+        let currentEditingManga = null;
+        let currentMangaRating = 0;
+        let currentDeleteManga = null;
+        
+        let profileColors = [
+            'from-purple-500 to-blue-500',
+            'from-pink-500 to-purple-500',
+            'from-blue-500 to-green-500',
+            'from-red-500 to-orange-500',
+            'from-indigo-500 to-purple-500',
+            'from-green-500 to-blue-500'
+        ];
+        let currentProfileColor = 0;
+        let isPremiumUser = false;
+        let premiumFeatures = {
+            unlimitedLists: true,
+            customThemes: true,
+            exclusiveAnimations: true,
+            noAds: true,
+            prioritySupport: true,
+            communityHighlight: true
+        };
+        
+        // Database simulado para armazenar usuários registrados
+        let registeredUsers = [
+            { name: 'admin', email: 'admin@exemplo.com' },
+            { name: 'otaku123', email: 'otaku@email.com' },
+            { name: 'animelover', email: 'anime@teste.com' }
+        ];
+
+        // Initialize sample animes
+        function initializeAnimes() {
+            allAnimes = [
+                {
+                    id: 1,
+                    name: 'Demon Slayer',
+                    year: 2019,
+                    genres: ['Ação', 'Sobrenatural'],
+                    rating: 5,
+                    episodesWatched: 26,
+                    episodesTotal: 44,
+                    emoji: '🎌',
+                    gradient: 'from-purple-600 to-blue-600',
+                    image: 'https://cdn.myanimelist.net/images/anime/1286/99889.jpg'
+                },
+                {
+                    id: 2,
+                    name: 'Jujutsu Kaisen',
+                    year: 2020,
+                    genres: ['Ação', 'Escola'],
+                    rating: 4,
+                    episodesWatched: 24,
+                    episodesTotal: 24,
+                    emoji: '⚡',
+                    gradient: 'from-blue-600 to-purple-600',
+                    image: 'https://cdn.myanimelist.net/images/anime/1171/109222.jpg'
+                },
+                {
+                    id: 3,
+                    name: 'Attack on Titan',
+                    year: 2013,
+                    genres: ['Ação', 'Drama'],
+                    rating: 5,
+                    episodesWatched: 75,
+                    episodesTotal: 75,
+                    emoji: '🏰',
+                    gradient: 'from-red-600 to-orange-600',
+                    image: 'https://cdn.myanimelist.net/images/anime/10/47347.jpg'
+                },
+                {
+                    id: 4,
+                    name: 'One Piece',
+                    year: 1999,
+                    genres: ['Aventura', 'Comédia'],
+                    rating: 5,
+                    episodesWatched: 500,
+                    episodesTotal: 1000,
+                    emoji: '🏴‍☠️',
+                    gradient: 'from-orange-600 to-red-600',
+                    image: 'https://cdn.myanimelist.net/images/anime/6/73245.jpg'
+                },
+                {
+                    id: 5,
+                    name: 'Naruto',
+                    year: 2002,
+                    genres: ['Ação', 'Ninja'],
+                    rating: 4,
+                    episodesWatched: 220,
+                    episodesTotal: 720,
+                    emoji: '🍥',
+                    gradient: 'from-yellow-600 to-orange-600',
+                    image: 'https://cdn.myanimelist.net/images/anime/13/17405.jpg'
+                },
+                {
+                    id: 6,
+                    name: 'My Hero Academia',
+                    year: 2016,
+                    genres: ['Ação', 'Escola'],
+                    rating: 4,
+                    episodesWatched: 138,
+                    episodesTotal: 138,
+                    emoji: '💪',
+                    gradient: 'from-green-600 to-blue-600',
+                    image: 'https://cdn.myanimelist.net/images/anime/10/78745.jpg'
+                }
+            ];
+            filteredAnimes = [...allAnimes];
+            userAnimeCount = allAnimes.length;
+            renderAnimes();
+        }
+
+        // Initialize sample mangas
+        function initializeMangas() {
+            allMangas = [
+                {
+                    id: 1,
+                    name: 'One Piece',
+                    year: 1997,
+                    genres: ['Aventura', 'Comédia'],
+                    rating: 5,
+                    chaptersRead: 1050,
+                    chaptersTotal: 1100,
+                    emoji: '🏴‍☠️',
+                    gradient: 'from-orange-600 to-red-600',
+                    image: 'https://cdn.myanimelist.net/images/manga/2/253146.jpg'
+                },
+                {
+                    id: 2,
+                    name: 'Naruto',
+                    year: 1999,
+                    genres: ['Ação', 'Ninja'],
+                    rating: 5,
+                    chaptersRead: 700,
+                    chaptersTotal: 700,
+                    emoji: '🍥',
+                    gradient: 'from-yellow-600 to-orange-600',
+                    image: 'https://cdn.myanimelist.net/images/manga/3/249658.jpg'
+                },
+                {
+                    id: 3,
+                    name: 'Attack on Titan',
+                    year: 2009,
+                    genres: ['Ação', 'Drama'],
+                    rating: 5,
+                    chaptersRead: 139,
+                    chaptersTotal: 139,
+                    emoji: '🏰',
+                    gradient: 'from-red-600 to-orange-600',
+                    image: 'https://cdn.myanimelist.net/images/manga/2/37846.jpg'
+                },
+                {
+                    id: 4,
+                    name: 'Demon Slayer',
+                    year: 2016,
+                    genres: ['Ação', 'Sobrenatural'],
+                    rating: 4,
+                    chaptersRead: 205,
+                    chaptersTotal: 205,
+                    emoji: '🎌',
+                    gradient: 'from-purple-600 to-blue-600',
+                    image: 'https://cdn.myanimelist.net/images/manga/3/179023.jpg'
+                },
+                {
+                    id: 5,
+                    name: 'Jujutsu Kaisen',
+                    year: 2018,
+                    genres: ['Ação', 'Escola'],
+                    rating: 4,
+                    chaptersRead: 200,
+                    chaptersTotal: 250,
+                    emoji: '⚡',
+                    gradient: 'from-blue-600 to-purple-600',
+                    image: 'https://cdn.myanimelist.net/images/manga/3/210341.jpg'
+                },
+                {
+                    id: 6,
+                    name: 'Chainsaw Man',
+                    year: 2018,
+                    genres: ['Ação', 'Horror'],
+                    rating: 5,
+                    chaptersRead: 97,
+                    chaptersTotal: 97,
+                    emoji: '⛓️',
+                    gradient: 'from-red-600 to-black',
+                    image: 'https://cdn.myanimelist.net/images/manga/3/216464.jpg'
+                }
+            ];
+            filteredMangas = [...allMangas];
+            renderMangas();
+        }
+
+        // Animate stats on page load
+        window.addEventListener('load', () => {
+            animateStats();
+            initializeAnimes();
+            initializeMangas();
+        });
+
+        function animateStats() {
+            const stats = [
+                { element: 'stat1', target: 1000, suffix: 'K+' },
+                { element: 'stat2', target: 5000, suffix: 'K+' },
+                { element: 'stat3', target: 10000, suffix: 'K+' },
+                { element: 'stat4', target: 50000, suffix: 'K+' }
+            ];
+
+            stats.forEach((stat, index) => {
+                setTimeout(() => {
+                    animateNumber(stat.element, stat.target, stat.suffix);
+                }, index * 200);
+            });
+        }
+
+        function animateNumber(elementId, target, suffix) {
+            const element = document.getElementById(elementId);
+            const duration = 2000;
+            const start = 0;
+            const increment = target / (duration / 16);
+            let current = start;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                
+                if (suffix === 'K+') {
+                    element.textContent = Math.floor(current / 1000) + 'K+';
+                } else {
+                    element.textContent = Math.floor(current) + suffix;
+                }
+            }, 16);
+        }
+
+        function showLogin() {
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+
+        function showRegister() {
+            document.getElementById('registerModal').classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function login(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const email = (formData.get('email') || event.target.querySelector('input[type="email"]').value).trim().toLowerCase();
+            const password = event.target.querySelector('input[type="password"]').value;
+            
+            // Validações básicas
+            if (!email) {
+                alert('❌ Por favor, digite seu email!');
+                return;
+            }
+            
+            if (!password) {
+                alert('❌ Por favor, digite sua senha!');
+                return;
+            }
+            
+            // Verificar se o usuário existe no "banco de dados"
+            const existingUser = registeredUsers.find(user => user.email === email);
+            
+            if (!existingUser) {
+                alert('❌ Email não encontrado! Verifique seu email ou faça seu cadastro.');
+                return;
+            }
+            
+            // Simular verificação de senha (em um app real, isso seria feito no backend)
+            if (password.length < 6) {
+                alert('❌ Senha incorreta! Tente novamente.');
+                return;
+            }
+            
+            currentUser = { name: existingUser.name, email: existingUser.email };
+            isLoggedIn = true;
+            updateAuthUI();
+            checkPremiumStatus();
+            closeModal('loginModal');
+            
+            // Limpar formulário
+            event.target.reset();
+            
+            alert('✅ Login realizado com sucesso! Bem-vindo(a) de volta, ' + existingUser.name + '!');
+        }
+
+        function register(event) {
+            event.preventDefault();
+            const name = event.target.querySelector('input[type="text"]').value.trim();
+            const email = event.target.querySelector('input[type="email"]').value.trim().toLowerCase();
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            // Validações básicas
+            if (!name) {
+                alert('❌ Por favor, digite seu nome!');
+                return;
+            }
+            
+            if (name.length < 2) {
+                alert('❌ O nome deve ter pelo menos 2 caracteres!');
+                return;
+            }
+            
+            if (!email) {
+                alert('❌ Por favor, digite seu email!');
+                return;
+            }
+            
+            if (!email.includes('@') || !email.includes('.')) {
+                alert('❌ Por favor, digite um email válido!');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('❌ As senhas não coincidem. Por favor, verifique e tente novamente.');
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert('❌ A senha deve ter pelo menos 6 caracteres.');
+                return;
+            }
+            
+            // Verificar se o email já está em uso
+            const emailExists = registeredUsers.some(user => user.email === email);
+            if (emailExists) {
+                alert('❌ Este email já está cadastrado! Tente fazer login ou use outro email.');
+                return;
+            }
+            
+            // Verificar se o nome de usuário já está em uso
+            const nameExists = registeredUsers.some(user => user.name.toLowerCase() === name.toLowerCase());
+            if (nameExists) {
+                alert('❌ Este nome de usuário já está em uso! Por favor, escolha outro nome.');
+                return;
+            }
+            
+            // Adicionar novo usuário ao "banco de dados"
+            registeredUsers.push({ name, email });
+            
+            currentUser = { name, email };
+            isLoggedIn = true;
+            updateAuthUI();
+            checkPremiumStatus();
+            closeModal('registerModal');
+            
+            // Limpar formulário
+            event.target.reset();
+            
+            alert('✅ Cadastro realizado com sucesso! Bem-vindo(a), ' + name + '!');
+        }
+
+        function logout() {
+            isLoggedIn = false;
+            currentUser = null;
+            updateAuthUI();
+            document.getElementById('profileMenu').classList.add('hidden');
+            alert('Logout realizado com sucesso!');
+        }
+
+        function forgotPassword() {
+            const email = prompt('Digite seu email para recuperar a senha:');
+            if (email && email.includes('@')) {
+                alert('Um email com instruções para redefinir sua senha foi enviado para: ' + email);
+                closeModal('loginModal');
+            } else if (email) {
+                alert('Por favor, digite um email válido.');
+            }
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateAuthUI() {
+            const authButtons = document.getElementById('authButtons');
+            const userProfile = document.getElementById('userProfile');
+            
+            if (isLoggedIn) {
+                authButtons.classList.add('hidden');
+                userProfile.classList.remove('hidden');
+                document.getElementById('userInitial').textContent = currentUser.name.charAt(0).toUpperCase();
+            } else {
+                authButtons.classList.remove('hidden');
+                userProfile.classList.add('hidden');
+            }
+        }
+
+        function toggleProfileMenu() {
+            const menu = document.getElementById('profileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        function showProfile() {
+            if (!isLoggedIn) {
+                alert('Faça login para ver seu perfil!');
+                showLogin();
+                return;
+            }
+            
+            document.getElementById('profileMenu').classList.add('hidden');
+            document.getElementById('profileModal').classList.remove('hidden');
+            
+            // Update profile information
+            document.getElementById('profileInitial').textContent = currentUser.name.charAt(0).toUpperCase();
+            document.getElementById('profileName').textContent = currentUser.name;
+            document.getElementById('profileEmail').textContent = currentUser.email;
+            document.getElementById('bioText').textContent = userBio;
+            document.getElementById('userAnimeCount').textContent = userAnimeCount;
+            document.getElementById('userReviewCount').textContent = Math.floor(userAnimeCount * 0.7);
+            
+            // Update premium status in profile
+            const planStatus = document.getElementById('planStatus');
+            if (isPremiumUser) {
+                planStatus.innerHTML = `
+                    <span class="inline-flex items-center px-2 py-1 text-xs font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-black rounded-full animate-pulse">
+                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2L15.09 8.26L22 9L17 14L18.18 21L12 17.77L5.82 21L7 14L2 9L8.91 8.26L12 2Z"/>
+                        </svg>
+                        PREMIUM
+                    </span>
+                `;
+            } else {
+                planStatus.textContent = 'Gratuito';
+            }
+            
+            // Update premium UI if needed
+            if (isPremiumUser) {
+                updatePremiumUI();
+            }
+        }
+
+        function editProfile() {
+            document.getElementById('profileMenu').classList.add('hidden');
+            const newName = prompt('Digite seu novo nome:', currentUser.name);
+            if (newName && newName.trim()) {
+                currentUser.name = newName.trim();
+                document.getElementById('userInitial').textContent = currentUser.name.charAt(0).toUpperCase();
+                alert('Perfil atualizado com sucesso!');
+            }
+        }
+
+        function editBio() {
+            document.getElementById('bioDisplay').classList.add('hidden');
+            document.getElementById('bioEdit').classList.remove('hidden');
+            document.getElementById('editBioBtn').classList.add('hidden');
+            document.getElementById('bioTextarea').value = userBio;
+            document.getElementById('bioTextarea').focus();
+        }
+
+        function saveBio() {
+            const newBio = document.getElementById('bioTextarea').value.trim();
+            userBio = newBio || "Otaku apaixonado por animes! 🎌";
+            document.getElementById('bioText').textContent = userBio;
+            
+            document.getElementById('bioDisplay').classList.remove('hidden');
+            document.getElementById('bioEdit').classList.add('hidden');
+            document.getElementById('editBioBtn').classList.remove('hidden');
+            
+            alert('Bio atualizada com sucesso!');
+        }
+
+        function cancelBioEdit() {
+            document.getElementById('bioDisplay').classList.remove('hidden');
+            document.getElementById('bioEdit').classList.add('hidden');
+            document.getElementById('editBioBtn').classList.remove('hidden');
+        }
+
+        function changeProfilePicture() {
+            currentProfileColor = (currentProfileColor + 1) % profileColors.length;
+            const profileElements = document.querySelectorAll('#profileInitial, #userInitial');
+            profileElements.forEach(element => {
+                const parent = element.parentElement;
+                parent.className = parent.className.replace(/from-\w+-\d+\s+to-\w+-\d+/, profileColors[currentProfileColor]);
+            });
+            alert('Cor do avatar alterada! 🎨');
+        }
+
+        function createList() {
+            if (!isLoggedIn) {
+                alert('Faça login para criar sua lista de animes favoritos!');
+                showLogin();
+                return;
+            }
+            alert('Funcionalidade de criar lista em desenvolvimento! Por enquanto, use a seção "Seus Animes Favoritos" abaixo.');
+            document.getElementById('explorar').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function exploreLists() {
+            document.getElementById('explorar').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function upgradePremium() {
+            if (!isLoggedIn) {
+                alert('Faça login para acessar o Premium!');
+                showLogin();
+                return;
+            }
+            
+            if (isPremiumUser) {
+                alert('Você já é um usuário Premium! 🌟');
+                return;
+            }
+            
+            const confirmUpgrade = confirm('🌟 Você será redirecionado para o Stripe para completar o pagamento do Premium por R$ 2,00/mês.\n\n✨ Benefícios inclusos:\n• Listas ilimitadas\n• Temas exclusivos\n• Animações especiais\n• Sem anúncios\n• Suporte prioritário\n\nContinuar?');
+            
+            if (confirmUpgrade) {
+                // Redirecionar diretamente para a página de pagamento do Stripe
+                window.location.href = 'https://buy.stripe.com/test_cNi8wOdmP7qw3y5gXa6Na01';
+            }
+        }
+
+        function activatePremium() {
+            isPremiumUser = true;
+            updatePremiumUI();
+            
+            // Mostrar notificação de boas-vindas Premium
+            showPremiumWelcome();
+            
+            // Salvar status premium no localStorage (simulação)
+            localStorage.setItem('premiumUser', 'true');
+            localStorage.setItem('premiumActivatedDate', new Date().toISOString());
+        }
+
+        function updatePremiumUI() {
+            // Atualizar nome do usuário com tag Premium
+            const profileName = document.getElementById('profileName');
+            const userInitial = document.getElementById('userInitial');
+            
+            if (isPremiumUser) {
+                profileName.innerHTML = `${currentUser.name} <span class="inline-flex items-center px-2 py-1 text-xs font-bold bg-gradient-to-r from-yellow-400 to-orange-500 text-black rounded-full ml-2 animate-pulse">
+                    <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2L15.09 8.26L22 9L17 14L18.18 21L12 17.77L5.82 21L7 14L2 9L8.91 8.26L12 2Z"/>
+                    </svg>
+                    PREMIUM
+                </span>`;
+                
+                // Adicionar efeito especial ao avatar
+                userInitial.parentElement.classList.add('animate-pulse');
+                userInitial.parentElement.style.background = 'linear-gradient(45deg, #FFD700, #FFA500, #FF6347)';
+                userInitial.parentElement.style.boxShadow = '0 0 20px rgba(255, 215, 0, 0.5)';
+            }
+            
+            // Atualizar botão de upgrade
+            const upgradeBtn = document.querySelector('button[onclick="upgradePremium()"]');
+            if (upgradeBtn && isPremiumUser) {
+                upgradeBtn.innerHTML = `
+                    <svg class="w-6 h-6 text-yellow-400 drop-shadow-lg" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2L15.09 8.26L22 9L17 14L18.18 21L12 17.77L5.82 21L7 14L2 9L8.91 8.26L12 2Z"/>
+                    </svg>
+                    Premium Ativo ✨
+                `;
+                upgradeBtn.disabled = true;
+                upgradeBtn.classList.add('opacity-75', 'cursor-not-allowed');
+                upgradeBtn.classList.remove('hover:from-purple-700', 'hover:to-blue-700', 'transform', 'hover:scale-105');
+            }
+        }
+
+        function showPremiumWelcome() {
+            // Criar modal de boas-vindas Premium
+            const welcomeModal = document.createElement('div');
+            welcomeModal.className = 'fixed inset-0 bg-black/70 flex items-center justify-center z-50';
+            welcomeModal.innerHTML = `
+                <div class="bg-gradient-to-br from-purple-900 to-blue-900 p-8 rounded-xl max-w-md w-full mx-4 border-2 border-yellow-400 relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-r from-yellow-400/10 to-orange-500/10 animate-pulse"></div>
+                    <div class="relative z-10 text-center">
+                        <div class="text-6xl mb-4 animate-bounce">🎉</div>
+                        <h3 class="text-3xl font-bold mb-4 bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">
+                            Bem-vindo ao Premium!
+                        </h3>
+                        <div class="flex items-center justify-center mb-6">
+                            <svg class="w-8 h-8 text-yellow-400 drop-shadow-lg animate-spin" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2L15.09 8.26L22 9L17 14L18.18 21L12 17.77L5.82 21L7 14L2 9L8.91 8.26L12 2Z"/>
+                            </svg>
+                            <span class="text-xl font-bold text-yellow-400 ml-2">PREMIUM ATIVADO</span>
+                        </div>
+                        <div class="text-left mb-6 space-y-2">
+                            <div class="flex items-center text-green-400">
+                                <span class="mr-2">✅</span> Listas ilimitadas desbloqueadas
+                            </div>
+                            <div class="flex items-center text-green-400">
+                                <span class="mr-2">✅</span> Temas exclusivos disponíveis
+                            </div>
+                            <div class="flex items-center text-green-400">
+                                <span class="mr-2">✅</span> Animações especiais ativadas
+                            </div>
+                            <div class="flex items-center text-green-400">
+                                <span class="mr-2">✅</span> Anúncios removidos
+                            </div>
+                            <div class="flex items-center text-green-400">
+                                <span class="mr-2">✅</span> Suporte prioritário ativo
+                            </div>
+                        </div>
+                        <button onclick="closePremiumWelcome()" class="w-full py-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-black font-bold rounded-lg hover:from-yellow-600 hover:to-orange-600 transition-all transform hover:scale-105">
+                            Começar a usar Premium! 🚀
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(welcomeModal);
+            
+            // Adicionar confetes animados
+            createConfetti();
+        }
+
+        function closePremiumWelcome() {
+            const welcomeModal = document.querySelector('.fixed.inset-0.bg-black\\/70');
+            if (welcomeModal) {
+                welcomeModal.remove();
+            }
+        }
+
+        function createConfetti() {
+            const colors = ['#FFD700', '#FFA500', '#FF6347', '#9370DB', '#00CED1'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.style.position = 'fixed';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = '-10px';
+                    confetti.style.width = '10px';
+                    confetti.style.height = '10px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.borderRadius = '50%';
+                    confetti.style.zIndex = '9999';
+                    confetti.style.pointerEvents = 'none';
+                    confetti.style.animation = 'fall 3s linear forwards';
+                    
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 3000);
+                }, i * 100);
+            }
+        }
+
+        // Verificar status premium ao carregar a página
+        function checkPremiumStatus() {
+            const savedPremiumStatus = localStorage.getItem('premiumUser');
+            if (savedPremiumStatus === 'true') {
+                isPremiumUser = true;
+                if (isLoggedIn) {
+                    updatePremiumUI();
+                }
+            }
+        }
+
+
+
+        function setRating(rating) {
+            currentRating = rating;
+            updateRatingStars();
+        }
+
+        function updateRatingStars() {
+            const stars = document.querySelectorAll('#editRatingStars button');
+            stars.forEach((star, index) => {
+                if (index < currentRating) {
+                    star.classList.remove('text-gray-400');
+                    star.classList.add('text-yellow-400');
+                } else {
+                    star.classList.remove('text-yellow-400');
+                    star.classList.add('text-gray-400');
+                }
+            });
+        }
+
+        function saveAnimeEdit() {
+            const animeName = document.getElementById('editAnimeName').value.trim();
+            const episodesWatched = parseInt(document.getElementById('editEpisodesWatched').value) || 0;
+            const episodesTotal = parseInt(document.getElementById('editEpisodesTotal').value) || 1;
+            
+            if (!animeName) {
+                alert('Digite o nome do anime!');
+                return;
+            }
+            
+            if (episodesWatched > episodesTotal) {
+                alert('Episódios assistidos não pode ser maior que o total!');
+                return;
+            }
+            
+            // Update the anime object
+            currentEditingAnime.name = animeName;
+            currentEditingAnime.episodesWatched = episodesWatched;
+            currentEditingAnime.episodesTotal = episodesTotal;
+            currentEditingAnime.rating = currentRating;
+            
+            // Re-render the animes to show updated data
+            renderAnimes();
+            
+            closeModal('editAnimeModal');
+            alert('Anime atualizado com sucesso!');
+        }
+
+        // Render animes based on current view and pagination
+        function renderAnimes() {
+            const animeList = document.getElementById('animeList');
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const animesToShow = filteredAnimes.slice(startIndex, endIndex);
+            
+            animeList.innerHTML = '';
+            
+            if (currentView === 'compact') {
+                animeList.className = 'grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8';
+            } else {
+                animeList.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8';
+            }
+            
+            animesToShow.forEach(anime => {
+                const animeCard = createAnimeCard(anime);
+                animeList.appendChild(animeCard);
+            });
+            
+            updatePagination();
+        }
+
+        // Create anime card based on view type
+        function createAnimeCard(anime) {
+            const card = document.createElement('div');
+            const percentage = Math.round((anime.episodesWatched / anime.episodesTotal) * 100);
+            const stars = '★'.repeat(anime.rating) + '☆'.repeat(5 - anime.rating);
+            
+            if (currentView === 'compact') {
+                card.className = 'bg-gray-800/80 rounded-lg overflow-hidden border border-purple-500/20 hover:border-purple-500/40 transition-all transform hover:scale-105 relative group';
+                card.innerHTML = `
+                    <div class="h-32 relative overflow-hidden">
+                        ${anime.image ? 
+                            `<img src="${anime.image}" alt="${anime.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                             <div class="absolute inset-0 bg-gradient-to-br ${anime.gradient} flex items-center justify-center" style="display: none;">
+                                 <span class="text-3xl">${anime.emoji}</span>
+                             </div>` :
+                            `<div class="w-full h-full bg-gradient-to-br ${anime.gradient} flex items-center justify-center">
+                                 <span class="text-3xl">${anime.emoji}</span>
+                             </div>`
+                        }
+                        <div class="absolute inset-0 bg-black/20"></div>
+                        <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                            <button onclick="editAnimeById(${anime.id})" class="w-6 h-6 bg-purple-600 rounded-full flex items-center justify-center text-xs hover:bg-purple-700">✏️</button>
+                            <button onclick="deleteAnime(${anime.id})" class="w-6 h-6 bg-red-600 rounded-full flex items-center justify-center text-xs hover:bg-red-700">🗑️</button>
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-sm font-bold truncate">${anime.name}</h3>
+                        <div class="w-full bg-gray-700 rounded-full h-1 mt-2">
+                            <div class="bg-gradient-to-r from-purple-500 to-blue-500 h-1 rounded-full" style="width: ${percentage}%"></div>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">${percentage}%</p>
+                    </div>
+                `;
+            } else {
+                card.className = 'bg-gray-800/80 rounded-xl overflow-hidden border border-purple-500/20 hover:border-purple-500/40 transition-all transform hover:scale-105 relative group light-beam';
+                card.innerHTML = `
+                    <div class="h-48 relative overflow-hidden">
+                        ${anime.image ? 
+                            `<img src="${anime.image}" alt="${anime.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                             <div class="absolute inset-0 bg-gradient-to-br ${anime.gradient} flex items-center justify-center" style="display: none;">
+                                 <span class="text-6xl">${anime.emoji}</span>
+                             </div>` :
+                            `<div class="w-full h-full bg-gradient-to-br ${anime.gradient} flex items-center justify-center">
+                                 <span class="text-6xl">${anime.emoji}</span>
+                             </div>`
+                        }
+                        <div class="absolute inset-0 bg-black/20"></div>
+                        <div class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
+                            <button onclick="editAnimeById(${anime.id})" class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center text-sm hover:bg-purple-700 transition-colors">✏️</button>
+                            <button onclick="deleteAnime(${anime.id})" class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-sm hover:bg-red-700 transition-colors">🗑️</button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">${anime.name}</h3>
+                        <p class="text-gray-400 mb-2">${anime.year} • ${anime.genres.join(', ')}</p>
+                        <div class="flex items-center mb-3">
+                            <div class="star-rating">${stars}</div>
+                            <span class="ml-2 text-sm text-gray-400">(${anime.rating}.0)</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm text-gray-300">Episódios:</span>
+                                <span class="text-sm font-bold text-purple-400">${anime.episodesWatched}</span>
+                                <span class="text-sm text-gray-400">/</span>
+                                <span class="text-sm text-gray-400">${anime.episodesTotal}</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-purple-500 to-blue-500 h-2 rounded-full" style="width: ${percentage}%"></div>
+                            </div>
+                            <p class="text-xs text-gray-400">${percentage === 100 ? '100% concluído ✅' : `${percentage}% concluído`}</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            return card;
+        }
+
+        // Toggle between detailed and compact view
+        function toggleView(view) {
+            currentView = view;
+            currentPage = 1;
+            
+            const detailedBtn = document.getElementById('detailedViewBtn');
+            const compactBtn = document.getElementById('compactViewBtn');
+            
+            if (view === 'detailed') {
+                detailedBtn.className = 'px-4 py-2 rounded bg-purple-600 text-white transition-all';
+                compactBtn.className = 'px-4 py-2 rounded text-gray-400 hover:text-white transition-all';
+                itemsPerPage = 12;
+            } else {
+                detailedBtn.className = 'px-4 py-2 rounded text-gray-400 hover:text-white transition-all';
+                compactBtn.className = 'px-4 py-2 rounded bg-purple-600 text-white transition-all';
+                itemsPerPage = 24;
+            }
+            
+            renderAnimes();
+        }
+
+        // Filter animes by search term
+        function filterAnimes() {
+            const searchTerm = document.getElementById('animeSearch').value.toLowerCase();
+            filteredAnimes = allAnimes.filter(anime => 
+                anime.name.toLowerCase().includes(searchTerm)
+            );
+            currentPage = 1;
+            renderAnimes();
+        }
+
+        // Pagination functions
+        function updatePagination() {
+            const totalPages = Math.ceil(filteredAnimes.length / itemsPerPage);
+            const pageNumbers = document.getElementById('pageNumbers');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            // Update buttons state
+            prevBtn.disabled = currentPage === 1;
+            nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+            
+            // Generate page numbers
+            pageNumbers.innerHTML = '';
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                    const pageBtn = document.createElement('button');
+                    pageBtn.onclick = () => goToPage(i);
+                    pageBtn.className = i === currentPage 
+                        ? 'px-3 py-2 bg-purple-600 text-white rounded-lg'
+                        : 'px-3 py-2 bg-gray-800 border border-purple-500/30 text-gray-300 rounded-lg hover:bg-purple-600 transition-colors';
+                    pageBtn.textContent = i;
+                    pageNumbers.appendChild(pageBtn);
+                } else if (i === currentPage - 2 || i === currentPage + 2) {
+                    const dots = document.createElement('span');
+                    dots.className = 'px-2 text-gray-400';
+                    dots.textContent = '...';
+                    pageNumbers.appendChild(dots);
+                }
+            }
+        }
+
+        function changePage(direction) {
+            const totalPages = Math.ceil(filteredAnimes.length / itemsPerPage);
+            const newPage = currentPage + direction;
+            
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                renderAnimes();
+            }
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderAnimes();
+        }
+
+        // Delete anime functions
+        function deleteAnime(animeId) {
+            if (!isLoggedIn) {
+                alert('Faça login para excluir animes!');
+                showLogin();
+                return;
+            }
+            
+            const anime = allAnimes.find(a => a.id === animeId);
+            if (anime) {
+                currentDeleteAnime = anime;
+                document.getElementById('deleteAnimeName').textContent = anime.name;
+                document.getElementById('deleteAnimeModal').classList.remove('hidden');
+            }
+        }
+
+        function confirmDeleteAnime() {
+            if (currentDeleteAnime) {
+                allAnimes = allAnimes.filter(a => a.id !== currentDeleteAnime.id);
+                filteredAnimes = filteredAnimes.filter(a => a.id !== currentDeleteAnime.id);
+                userAnimeCount = allAnimes.length;
+                
+                // Adjust current page if necessary
+                const totalPages = Math.ceil(filteredAnimes.length / itemsPerPage);
+                if (currentPage > totalPages && totalPages > 0) {
+                    currentPage = totalPages;
+                }
+                
+                renderAnimes();
+                closeModal('deleteAnimeModal');
+                alert(`"${currentDeleteAnime.name}" foi removido da sua lista!`);
+                currentDeleteAnime = null;
+            }
+        }
+
+        async function searchAnimeImage(animeName) {
+            // Simulação de busca de imagem - em um app real, você usaria uma API como Jikan (MyAnimeList API)
+            const animeImages = {
+                'demon slayer': 'https://cdn.myanimelist.net/images/anime/1286/99889.jpg',
+                'jujutsu kaisen': 'https://cdn.myanimelist.net/images/anime/1171/109222.jpg',
+                'attack on titan': 'https://cdn.myanimelist.net/images/anime/10/47347.jpg',
+                'one piece': 'https://cdn.myanimelist.net/images/anime/6/73245.jpg',
+                'naruto': 'https://cdn.myanimelist.net/images/anime/13/17405.jpg',
+                'my hero academia': 'https://cdn.myanimelist.net/images/anime/10/78745.jpg',
+                'dragon ball': 'https://cdn.myanimelist.net/images/anime/1477/101596.jpg',
+                'death note': 'https://cdn.myanimelist.net/images/anime/9/9453.jpg',
+                'one punch man': 'https://cdn.myanimelist.net/images/anime/12/76049.jpg',
+                'fullmetal alchemist': 'https://cdn.myanimelist.net/images/anime/5/47421.jpg',
+                'hunter x hunter': 'https://cdn.myanimelist.net/images/anime/11/33657.jpg',
+                'tokyo ghoul': 'https://cdn.myanimelist.net/images/anime/5/64449.jpg',
+                'bleach': 'https://cdn.myanimelist.net/images/anime/3/40451.jpg',
+                'mob psycho 100': 'https://cdn.myanimelist.net/images/anime/8/80356.jpg',
+                'chainsaw man': 'https://cdn.myanimelist.net/images/anime/1806/126216.jpg',
+                'spy x family': 'https://cdn.myanimelist.net/images/anime/1441/122795.jpg'
+            };
+            
+            const searchKey = animeName.toLowerCase().trim();
+            return animeImages[searchKey] || null;
+        }
+
+        async function searchMangaImage(mangaName) {
+            // Banco de dados de imagens de mangás em alta qualidade
+            const mangaImages = {
+                'one piece': 'https://cdn.myanimelist.net/images/manga/2/253146.jpg',
+                'naruto': 'https://cdn.myanimelist.net/images/manga/3/249658.jpg',
+                'attack on titan': 'https://cdn.myanimelist.net/images/manga/2/37846.jpg',
+                'demon slayer': 'https://cdn.myanimelist.net/images/manga/3/179023.jpg',
+                'jujutsu kaisen': 'https://cdn.myanimelist.net/images/manga/3/210341.jpg',
+                'chainsaw man': 'https://cdn.myanimelist.net/images/manga/3/216464.jpg',
+                'dragon ball': 'https://cdn.myanimelist.net/images/manga/3/55539.jpg',
+                'death note': 'https://cdn.myanimelist.net/images/manga/2/253119.jpg',
+                'one punch man': 'https://cdn.myanimelist.net/images/manga/3/80313.jpg',
+                'fullmetal alchemist': 'https://cdn.myanimelist.net/images/manga/3/243675.jpg',
+                'hunter x hunter': 'https://cdn.myanimelist.net/images/manga/2/253119.jpg',
+                'tokyo ghoul': 'https://cdn.myanimelist.net/images/manga/3/214566.jpg',
+                'bleach': 'https://cdn.myanimelist.net/images/manga/3/180031.jpg',
+                'mob psycho 100': 'https://cdn.myanimelist.net/images/manga/1/142086.jpg',
+                'spy x family': 'https://cdn.myanimelist.net/images/manga/2/258749.jpg',
+                'berserk': 'https://cdn.myanimelist.net/images/manga/1/157897.jpg',
+                'vagabond': 'https://cdn.myanimelist.net/images/manga/1/259070.jpg',
+                'monster': 'https://cdn.myanimelist.net/images/manga/3/258224.jpg',
+                'vinland saga': 'https://cdn.myanimelist.net/images/manga/2/188925.jpg',
+                'kingdom': 'https://cdn.myanimelist.net/images/manga/2/171872.jpg',
+                'slam dunk': 'https://cdn.myanimelist.net/images/manga/2/258749.jpg',
+                'akira': 'https://cdn.myanimelist.net/images/manga/1/261180.jpg',
+                'ghost in the shell': 'https://cdn.myanimelist.net/images/manga/1/258224.jpg'
+            };
+            
+            const searchKey = mangaName.toLowerCase().trim();
+            return mangaImages[searchKey] || null;
+        }
+
+        async function addAnime() {
+            if (!isLoggedIn) {
+                alert('Faça login para adicionar animes à sua lista!');
+                showLogin();
+                return;
+            }
+            
+            // Verificar limite de animes para usuários gratuitos
+            if (!isPremiumUser && allAnimes.length >= 20) {
+                const upgradeConfirm = confirm('🚫 Limite de 20 animes atingido!\n\n🌟 Usuários Premium têm listas ILIMITADAS!\n\nDeseja fazer upgrade para Premium por apenas R$ 2,00/mês?');
+                if (upgradeConfirm) {
+                    upgradePremium();
+                }
+                return;
+            }
+            
+            const searchInput = document.getElementById('animeSearch');
+            const animeName = searchInput.value.trim();
+            
+            if (!animeName) {
+                alert('Digite o nome de um anime para adicionar!');
+                return;
+            }
+            
+            const randomEmoji = ['🎌', '⚡', '🔥', '❄️', '🌟', '💫', '🎭', '🗾'][Math.floor(Math.random() * 8)];
+            const randomYear = 2015 + Math.floor(Math.random() * 9);
+            const randomGenres = ['Ação', 'Aventura', 'Comédia', 'Drama', 'Fantasia', 'Romance', 'Slice of Life', 'Sobrenatural'];
+            const genre1 = randomGenres[Math.floor(Math.random() * randomGenres.length)];
+            const genre2 = randomGenres[Math.floor(Math.random() * randomGenres.length)];
+            const gradients = ['from-purple-600 to-blue-600', 'from-blue-600 to-green-600', 'from-red-600 to-orange-600', 'from-pink-600 to-purple-600'];
+            
+            // Buscar imagem do anime
+            const animeImage = await searchAnimeImage(animeName);
+            
+            const newAnime = {
+                id: Date.now(),
+                name: animeName,
+                year: randomYear,
+                genres: [genre1, genre2],
+                rating: 4,
+                episodesWatched: 0,
+                episodesTotal: 12,
+                emoji: randomEmoji,
+                gradient: gradients[Math.floor(Math.random() * gradients.length)],
+                image: animeImage
+            };
+            
+            allAnimes.push(newAnime);
+            filteredAnimes = [...allAnimes];
+            userAnimeCount = allAnimes.length;
+            searchInput.value = '';
+            
+            renderAnimes();
+            alert(`"${animeName}" foi adicionado à sua lista!`);
+        }
+
+        function editAnimeById(animeId) {
+            if (!isLoggedIn) {
+                alert('Faça login para editar animes!');
+                showLogin();
+                return;
+            }
+            
+            const anime = allAnimes.find(a => a.id === animeId);
+            if (anime) {
+                currentEditingAnime = anime;
+                currentRating = anime.rating;
+                
+                document.getElementById('editAnimeName').value = anime.name;
+                document.getElementById('editEpisodesWatched').value = anime.episodesWatched;
+                document.getElementById('editEpisodesTotal').value = anime.episodesTotal;
+                
+                updateRatingStars();
+                document.getElementById('editAnimeModal').classList.remove('hidden');
+            }
+        }
+
+        // MANGA FUNCTIONS
+        
+        // Render mangas based on current view and pagination
+        function renderMangas() {
+            const mangaList = document.getElementById('mangaList');
+            const startIndex = (currentMangaPage - 1) * mangaItemsPerPage;
+            const endIndex = startIndex + mangaItemsPerPage;
+            const mangasToShow = filteredMangas.slice(startIndex, endIndex);
+            
+            mangaList.innerHTML = '';
+            
+            if (currentMangaView === 'compact') {
+                mangaList.className = 'grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8';
+            } else {
+                mangaList.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8';
+            }
+            
+            mangasToShow.forEach(manga => {
+                const mangaCard = createMangaCard(manga);
+                mangaList.appendChild(mangaCard);
+            });
+            
+            updateMangaPagination();
+        }
+
+        // Create manga card based on view type
+        function createMangaCard(manga) {
+            const card = document.createElement('div');
+            const percentage = Math.round((manga.chaptersRead / manga.chaptersTotal) * 100);
+            const stars = '★'.repeat(manga.rating) + '☆'.repeat(5 - manga.rating);
+            
+            if (currentMangaView === 'compact') {
+                card.className = 'bg-gray-800/80 rounded-lg overflow-hidden border border-orange-500/20 hover:border-orange-500/40 transition-all transform hover:scale-105 relative group';
+                card.innerHTML = `
+                    <div class="h-32 relative overflow-hidden">
+                        ${manga.image ? 
+                            `<img src="${manga.image}" alt="${manga.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                             <div class="absolute inset-0 bg-gradient-to-br ${manga.gradient} flex items-center justify-center" style="display: none;">
+                                 <span class="text-3xl">${manga.emoji}</span>
+                             </div>` :
+                            `<div class="w-full h-full bg-gradient-to-br ${manga.gradient} flex items-center justify-center">
+                                 <span class="text-3xl">${manga.emoji}</span>
+                             </div>`
+                        }
+                        <div class="absolute inset-0 bg-black/20"></div>
+                        <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                            <button onclick="editMangaById(${manga.id})" class="w-6 h-6 bg-orange-600 rounded-full flex items-center justify-center text-xs hover:bg-orange-700">✏️</button>
+                            <button onclick="deleteManga(${manga.id})" class="w-6 h-6 bg-red-600 rounded-full flex items-center justify-center text-xs hover:bg-red-700">🗑️</button>
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h3 class="text-sm font-bold truncate">${manga.name}</h3>
+                        <div class="w-full bg-gray-700 rounded-full h-1 mt-2">
+                            <div class="bg-gradient-to-r from-orange-500 to-red-500 h-1 rounded-full" style="width: ${percentage}%"></div>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">${percentage}%</p>
+                    </div>
+                `;
+            } else {
+                card.className = 'bg-gray-800/80 rounded-xl overflow-hidden border border-orange-500/20 hover:border-orange-500/40 transition-all transform hover:scale-105 relative group light-beam';
+                card.innerHTML = `
+                    <div class="h-48 relative overflow-hidden">
+                        ${manga.image ? 
+                            `<img src="${manga.image}" alt="${manga.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                             <div class="absolute inset-0 bg-gradient-to-br ${manga.gradient} flex items-center justify-center" style="display: none;">
+                                 <span class="text-6xl">${manga.emoji}</span>
+                             </div>` :
+                            `<div class="w-full h-full bg-gradient-to-br ${manga.gradient} flex items-center justify-center">
+                                 <span class="text-6xl">${manga.emoji}</span>
+                             </div>`
+                        }
+                        <div class="absolute inset-0 bg-black/20"></div>
+                        <div class="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
+                            <button onclick="editMangaById(${manga.id})" class="w-8 h-8 bg-orange-600 rounded-full flex items-center justify-center text-sm hover:bg-orange-700 transition-colors">✏️</button>
+                            <button onclick="deleteManga(${manga.id})" class="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center text-sm hover:bg-red-700 transition-colors">🗑️</button>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">${manga.name}</h3>
+                        <p class="text-gray-400 mb-2">${manga.year} • ${manga.genres.join(', ')}</p>
+                        <div class="flex items-center mb-3">
+                            <div class="star-rating">${stars}</div>
+                            <span class="ml-2 text-sm text-gray-400">(${manga.rating}.0)</span>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm text-gray-300">Capítulos:</span>
+                                <span class="text-sm font-bold text-orange-400">${manga.chaptersRead}</span>
+                                <span class="text-sm text-gray-400">/</span>
+                                <span class="text-sm text-gray-400">${manga.chaptersTotal}</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-orange-500 to-red-500 h-2 rounded-full" style="width: ${percentage}%"></div>
+                            </div>
+                            <p class="text-xs text-gray-400">${percentage === 100 ? '100% concluído ✅' : `${percentage}% concluído`}</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            return card;
+        }
+
+        // Toggle between detailed and compact view for mangas
+        function toggleMangaView(view) {
+            currentMangaView = view;
+            currentMangaPage = 1;
+            
+            const detailedBtn = document.getElementById('detailedMangaViewBtn');
+            const compactBtn = document.getElementById('compactMangaViewBtn');
+            
+            if (view === 'detailed') {
+                detailedBtn.className = 'px-4 py-2 rounded bg-purple-600 text-white transition-all';
+                compactBtn.className = 'px-4 py-2 rounded text-gray-400 hover:text-white transition-all';
+                mangaItemsPerPage = 12;
+            } else {
+                detailedBtn.className = 'px-4 py-2 rounded text-gray-400 hover:text-white transition-all';
+                compactBtn.className = 'px-4 py-2 rounded bg-purple-600 text-white transition-all';
+                mangaItemsPerPage = 24;
+            }
+            
+            renderMangas();
+        }
+
+        // Filter mangas by search term
+        function filterMangas() {
+            const searchTerm = document.getElementById('mangaSearch').value.toLowerCase();
+            filteredMangas = allMangas.filter(manga => 
+                manga.name.toLowerCase().includes(searchTerm)
+            );
+            currentMangaPage = 1;
+            renderMangas();
+        }
+
+        // Manga pagination functions
+        function updateMangaPagination() {
+            const totalPages = Math.ceil(filteredMangas.length / mangaItemsPerPage);
+            const pageNumbers = document.getElementById('mangaPageNumbers');
+            const prevBtn = document.getElementById('prevMangaBtn');
+            const nextBtn = document.getElementById('nextMangaBtn');
+            
+            prevBtn.disabled = currentMangaPage === 1;
+            nextBtn.disabled = currentMangaPage === totalPages || totalPages === 0;
+            
+            pageNumbers.innerHTML = '';
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentMangaPage - 1 && i <= currentMangaPage + 1)) {
+                    const pageBtn = document.createElement('button');
+                    pageBtn.onclick = () => goToMangaPage(i);
+                    pageBtn.className = i === currentMangaPage 
+                        ? 'px-3 py-2 bg-purple-600 text-white rounded-lg'
+                        : 'px-3 py-2 bg-gray-800 border border-purple-500/30 text-gray-300 rounded-lg hover:bg-purple-600 transition-colors';
+                    pageBtn.textContent = i;
+                    pageNumbers.appendChild(pageBtn);
+                } else if (i === currentMangaPage - 2 || i === currentMangaPage + 2) {
+                    const dots = document.createElement('span');
+                    dots.className = 'px-2 text-gray-400';
+                    dots.textContent = '...';
+                    pageNumbers.appendChild(dots);
+                }
+            }
+        }
+
+        function changeMangaPage(direction) {
+            const totalPages = Math.ceil(filteredMangas.length / mangaItemsPerPage);
+            const newPage = currentMangaPage + direction;
+            
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentMangaPage = newPage;
+                renderMangas();
+            }
+        }
+
+        function goToMangaPage(page) {
+            currentMangaPage = page;
+            renderMangas();
+        }
+
+        // Manga CRUD functions
+        async function addManga() {
+            if (!isLoggedIn) {
+                alert('Faça login para adicionar mangás à sua lista!');
+                showLogin();
+                return;
+            }
+            
+            // Verificar limite de mangás para usuários gratuitos
+            if (!isPremiumUser && allMangas.length >= 20) {
+                const upgradeConfirm = confirm('🚫 Limite de 20 mangás atingido!\n\n🌟 Usuários Premium têm listas ILIMITADAS!\n\nDeseja fazer upgrade para Premium por apenas R$ 2,00/mês?');
+                if (upgradeConfirm) {
+                    upgradePremium();
+                }
+                return;
+            }
+            
+            const searchInput = document.getElementById('mangaSearch');
+            const mangaName = searchInput.value.trim();
+            
+            if (!mangaName) {
+                alert('Digite o nome de um mangá para adicionar!');
+                return;
+            }
+            
+            const randomEmoji = ['📚', '⚔️', '🔥', '❄️', '🌟', '💫', '🎭', '🗾'][Math.floor(Math.random() * 8)];
+            const randomYear = 2010 + Math.floor(Math.random() * 14);
+            const randomGenres = ['Ação', 'Aventura', 'Comédia', 'Drama', 'Fantasia', 'Romance', 'Slice of Life', 'Horror'];
+            const genre1 = randomGenres[Math.floor(Math.random() * randomGenres.length)];
+            const genre2 = randomGenres[Math.floor(Math.random() * randomGenres.length)];
+            const gradients = ['from-orange-600 to-red-600', 'from-red-600 to-pink-600', 'from-blue-600 to-purple-600', 'from-green-600 to-blue-600'];
+            
+            // Buscar imagem do mangá
+            const mangaImage = await searchMangaImage(mangaName);
+            
+            const newManga = {
+                id: Date.now(),
+                name: mangaName,
+                year: randomYear,
+                genres: [genre1, genre2],
+                rating: 4,
+                chaptersRead: 0,
+                chaptersTotal: 50,
+                emoji: randomEmoji,
+                gradient: gradients[Math.floor(Math.random() * gradients.length)],
+                image: mangaImage
+            };
+            
+            allMangas.push(newManga);
+            filteredMangas = [...allMangas];
+            searchInput.value = '';
+            
+            renderMangas();
+            alert(`"${mangaName}" foi adicionado à sua lista de mangás!`);
+        }
+
+        function editMangaById(mangaId) {
+            if (!isLoggedIn) {
+                alert('Faça login para editar mangás!');
+                showLogin();
+                return;
+            }
+            
+            const manga = allMangas.find(m => m.id === mangaId);
+            if (manga) {
+                currentEditingManga = manga;
+                currentMangaRating = manga.rating;
+                
+                document.getElementById('editMangaName').value = manga.name;
+                document.getElementById('editChaptersRead').value = manga.chaptersRead;
+                document.getElementById('editChaptersTotal').value = manga.chaptersTotal;
+                
+                updateMangaRatingStars();
+                document.getElementById('editMangaModal').classList.remove('hidden');
+            }
+        }
+
+        function setMangaRating(rating) {
+            currentMangaRating = rating;
+            updateMangaRatingStars();
+        }
+
+        function updateMangaRatingStars() {
+            const stars = document.querySelectorAll('#editMangaRatingStars button');
+            stars.forEach((star, index) => {
+                if (index < currentMangaRating) {
+                    star.classList.remove('text-gray-400');
+                    star.classList.add('text-yellow-400');
+                } else {
+                    star.classList.remove('text-yellow-400');
+                    star.classList.add('text-gray-400');
+                }
+            });
+        }
+
+        function saveMangaEdit() {
+            const mangaName = document.getElementById('editMangaName').value.trim();
+            const chaptersRead = parseInt(document.getElementById('editChaptersRead').value) || 0;
+            const chaptersTotal = parseInt(document.getElementById('editChaptersTotal').value) || 1;
+            
+            if (!mangaName) {
+                alert('Digite o nome do mangá!');
+                return;
+            }
+            
+            if (chaptersRead > chaptersTotal) {
+                alert('Capítulos lidos não pode ser maior que o total!');
+                return;
+            }
+            
+            currentEditingManga.name = mangaName;
+            currentEditingManga.chaptersRead = chaptersRead;
+            currentEditingManga.chaptersTotal = chaptersTotal;
+            currentEditingManga.rating = currentMangaRating;
+            
+            renderMangas();
+            closeModal('editMangaModal');
+            alert('Mangá atualizado com sucesso!');
+        }
+
+        function deleteManga(mangaId) {
+            if (!isLoggedIn) {
+                alert('Faça login para excluir mangás!');
+                showLogin();
+                return;
+            }
+            
+            const manga = allMangas.find(m => m.id === mangaId);
+            if (manga) {
+                currentDeleteManga = manga;
+                document.getElementById('deleteMangaName').textContent = manga.name;
+                document.getElementById('deleteMangaModal').classList.remove('hidden');
+            }
+        }
+
+        function confirmDeleteManga() {
+            if (currentDeleteManga) {
+                allMangas = allMangas.filter(m => m.id !== currentDeleteManga.id);
+                filteredMangas = filteredMangas.filter(m => m.id !== currentDeleteManga.id);
+                
+                const totalPages = Math.ceil(filteredMangas.length / mangaItemsPerPage);
+                if (currentMangaPage > totalPages && totalPages > 0) {
+                    currentMangaPage = totalPages;
+                }
+                
+                renderMangas();
+                closeModal('deleteMangaModal');
+                alert(`"${currentDeleteManga.name}" foi removido da sua lista!`);
+                currentDeleteManga = null;
+            }
+        }
+
+        // Search suggestions
+        const animeDatabase = [
+            'Naruto', 'One Piece', 'Dragon Ball Z', 'Attack on Titan', 'Demon Slayer',
+            'Jujutsu Kaisen', 'My Hero Academia', 'Death Note', 'One Punch Man',
+            'Fullmetal Alchemist', 'Hunter x Hunter', 'Tokyo Ghoul', 'Bleach',
+            'Mob Psycho 100', 'Chainsaw Man', 'Spy x Family', 'Kimetsu no Yaiba'
+        ];
+
+        const mangaDatabase = [
+            'One Piece', 'Naruto', 'Dragon Ball', 'Attack on Titan', 'Demon Slayer',
+            'Jujutsu Kaisen', 'My Hero Academia', 'Death Note', 'One Punch Man',
+            'Fullmetal Alchemist', 'Hunter x Hunter', 'Tokyo Ghoul', 'Bleach',
+            'Chainsaw Man', 'Spy x Family', 'Berserk', 'Vagabond', 'Monster'
+        ];
+
+        document.getElementById('animeSearch').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase();
+            const suggestions = document.getElementById('searchSuggestions');
+            
+            if (query.length < 2) {
+                suggestions.classList.add('hidden');
+                return;
+            }
+            
+            const matches = animeDatabase.filter(anime => 
+                anime.toLowerCase().includes(query)
+            ).slice(0, 5);
+            
+            if (matches.length > 0) {
+                suggestions.innerHTML = matches.map(anime => 
+                    `<div class="px-4 py-2 hover:bg-gray-700 cursor-pointer" onclick="selectAnime('${anime}')">${anime}</div>`
+                ).join('');
+                suggestions.classList.remove('hidden');
+            } else {
+                suggestions.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('mangaSearch').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase();
+            const suggestions = document.getElementById('mangaSearchSuggestions');
+            
+            if (query.length < 2) {
+                suggestions.classList.add('hidden');
+                return;
+            }
+            
+            const matches = mangaDatabase.filter(manga => 
+                manga.toLowerCase().includes(query)
+            ).slice(0, 5);
+            
+            if (matches.length > 0) {
+                suggestions.innerHTML = matches.map(manga => 
+                    `<div class="px-4 py-2 hover:bg-gray-700 cursor-pointer" onclick="selectManga('${manga}')">${manga}</div>`
+                ).join('');
+                suggestions.classList.remove('hidden');
+            } else {
+                suggestions.classList.add('hidden');
+            }
+        });
+
+        function selectAnime(animeName) {
+            document.getElementById('animeSearch').value = animeName;
+            document.getElementById('searchSuggestions').classList.add('hidden');
+        }
+
+        function selectManga(mangaName) {
+            document.getElementById('mangaSearch').value = mangaName;
+            document.getElementById('mangaSearchSuggestions').classList.add('hidden');
+        }
+
+        // Real-time validation functions
+        function validateName(input) {
+            const name = input.value.trim();
+            const validation = document.getElementById('nameValidation');
+            
+            if (name.length === 0) {
+                validation.classList.add('hidden');
+                input.classList.remove('border-red-500', 'border-green-500');
+                input.classList.add('border-purple-500/30');
+                return;
+            }
+            
+            if (name.length < 2) {
+                showValidation(validation, '❌ Nome deve ter pelo menos 2 caracteres', 'error');
+                input.classList.remove('border-green-500', 'border-purple-500/30');
+                input.classList.add('border-red-500');
+                return;
+            }
+            
+            const nameExists = registeredUsers.some(user => user.name.toLowerCase() === name.toLowerCase());
+            if (nameExists) {
+                showValidation(validation, '❌ Este nome já está em uso', 'error');
+                input.classList.remove('border-green-500', 'border-purple-500/30');
+                input.classList.add('border-red-500');
+                return;
+            }
+            
+            showValidation(validation, '✅ Nome disponível', 'success');
+            input.classList.remove('border-red-500', 'border-purple-500/30');
+            input.classList.add('border-green-500');
+        }
+        
+        function validateEmail(input) {
+            const email = input.value.trim().toLowerCase();
+            const validation = document.getElementById('emailValidation');
+            
+            if (email.length === 0) {
+                validation.classList.add('hidden');
+                input.classList.remove('border-red-500', 'border-green-500');
+                input.classList.add('border-purple-500/30');
+                return;
+            }
+            
+            if (!email.includes('@') || !email.includes('.')) {
+                showValidation(validation, '❌ Email inválido', 'error');
+                input.classList.remove('border-green-500', 'border-purple-500/30');
+                input.classList.add('border-red-500');
+                return;
+            }
+            
+            const emailExists = registeredUsers.some(user => user.email === email);
+            if (emailExists) {
+                showValidation(validation, '❌ Este email já está cadastrado', 'error');
+                input.classList.remove('border-green-500', 'border-purple-500/30');
+                input.classList.add('border-red-500');
+                return;
+            }
+            
+            showValidation(validation, '✅ Email disponível', 'success');
+            input.classList.remove('border-red-500', 'border-purple-500/30');
+            input.classList.add('border-green-500');
+        }
+        
+        function validatePassword(input) {
+            const password = input.value;
+            const validation = document.getElementById('passwordValidation');
+            
+            if (password.length === 0) {
+                validation.classList.add('hidden');
+                input.classList.remove('border-red-500', 'border-green-500');
+                input.classList.add('border-purple-500/30');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showValidation(validation, '❌ Senha deve ter pelo menos 6 caracteres', 'error');
+                input.classList.remove('border-green-500', 'border-purple-500/30');
+                input.classList.add('border-red-500');
+                return;
+            }
+            
+            showValidation(validation, '✅ Senha válida', 'success');
+            input.classList.remove('border-red-500', 'border-purple-500/30');
+            input.classList.add('border-green-500');
+            
+            // Revalidar confirmação de senha se já foi preenchida
+            const confirmInput = document.getElementById('confirmPassword');
+            if (confirmInput.value) {
+                validatePasswordMatch(confirmInput);
+            }
+        }
+        
+        function validatePasswordMatch(input) {
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = input.value;
+            const validation = document.getElementById('confirmPasswordValidation');
+            
+            if (confirmPassword.length === 0) {
+                validation.classList.add('hidden');
+                input.classList.remove('border-red-500', 'border-green-500');
+                input.classList.add('border-purple-500/30');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showValidation(validation, '❌ Senhas não coincidem', 'error');
+                input.classList.remove('border-green-500', 'border-purple-500/30');
+                input.classList.add('border-red-500');
+                return;
+            }
+            
+            showValidation(validation, '✅ Senhas coincidem', 'success');
+            input.classList.remove('border-red-500', 'border-purple-500/30');
+            input.classList.add('border-green-500');
+        }
+        
+        function showValidation(element, message, type) {
+            element.textContent = message;
+            element.classList.remove('hidden', 'text-red-400', 'text-green-400');
+            element.classList.add(type === 'error' ? 'text-red-400' : 'text-green-400');
+        }
+
+        // Close suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('#animeSearch') && !e.target.closest('#searchSuggestions')) {
+                document.getElementById('searchSuggestions').classList.add('hidden');
+            }
+            if (!e.target.closest('#mangaSearch') && !e.target.closest('#mangaSearchSuggestions')) {
+                document.getElementById('mangaSearchSuggestions').classList.add('hidden');
+            }
+        });
+
+        // Close profile menu when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('#userProfile')) {
+                document.getElementById('profileMenu').classList.add('hidden');
+            }
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97c814c9112ff1ab',t:'MTc1NzQzNTU0Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
